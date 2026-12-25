@@ -9,10 +9,17 @@ updates:
     directory: "/" # Location of package manifests
     schedule:
       interval: "weekly"
+    # Wait before proposing a freshly released version, so broken releases
+    # get yanked or patched before they reach us. Majors wait longer.
+    cooldown:
+      default-days: 5
+      semver-major-days: 14
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: daily
+    cooldown:
+      default-days: 5
 
   # The four Dockerfiles live under src/main/docker; Dependabot matches any file
   # whose name contains "dockerfile", so Dockerfile.jvm/.native/etc. are covered.
@@ -20,3 +27,7 @@ updates:
     directory: /src/main/docker
     schedule:
       interval: weekly
+    # Registries often don't expose a tag's publish date, in which case
+    # Dependabot logs "Cooldown was not applied" and proposes the update anyway.
+    cooldown:
+      default-days: 3
