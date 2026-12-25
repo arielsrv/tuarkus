@@ -53,7 +53,16 @@ tasks.withType(JavaCompile).configureEach {
 // configuration while tasks are being created fails ("without an exclusive lock").
 def mockitoAgentJar = configurations.mockitoAgent.getIncoming().getFiles()
 
+// quarkus-jacoco writes its report while the tests run, into a directory the Test
+// task does not declare. On a build-cache hit (`:test FROM-CACHE`, e.g. a commit
+// that only touches CI config) the tests don't run and the report never appears,
+// so the coverage badge step in CI fails. Declaring it as an output makes the cache
+// store and restore it alongside the test results.
+def jacocoReportDir = layout.getBuildDirectory().dir('jacoco-report')
+
 tasks.named('test', Test) {
+    getOutputs().dir(jacocoReportDir).withPropertyName('jacocoReport')
+
     getJvmArgumentProviders().add(new CommandLineArgumentProvider() {
         @Override
         Iterable<String> asArguments() {
